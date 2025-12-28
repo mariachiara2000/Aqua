@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>AquaPontos 💧⭐</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(#e8f1ff, #ffffff);
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.card {
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #4a90e2;
+    color: white;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+.progress {
+    background: #ddd;
+    border-radius: 10px;
+    height: 18px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: #4a90e2;
+    height: 100%;
+    width: 0%;
+}
+</style>
+</head>
+
+<body>
+
+<h1>AquaPontos 💧⭐</h1>
+
+<div class="card">
+    <h2>⭐ Pontos</h2>
+    <p id="points">0</p>
+    <p>🔥 Streak: <span id="streak">0</span> dias</p>
+</div>
+
+<div class="card">
+    <h2>💧 Água</h2>
+    <p id="waterText">0 / 8 copos</p>
+    <button onclick="drinkWater()">Bebi água</button>
+    <div class="progress">
+        <div id="waterBar" class="progress-bar"></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>✅ Metas do dia</h2>
+    <label><input type="checkbox" onclick="completeTask(this)"> Alongar</label><br>
+    <label><input type="checkbox" onclick="completeTask(this)"> Estudar</label><br>
+    <label><input type="checkbox" onclick="completeTask(this)"> Caminhar</label>
+</div>
+
+<div class="card">
+    <h2>🛒 Loja de Pontos</h2>
+    <button onclick="buyTheme(200)">🎨 Tema Azul (200 pts)</button><br><br>
+    <button onclick="buyTheme(500)">🌙 Tema Escuro (500 pts)</button>
+</div>
+
+<div class="card">
+    <h2>📊 Estatísticas</h2>
+    <p>Dias usados: <span id="daysUsed">1</span></p>
+    <p>Total de copos: <span id="totalWater">0</span></p>
+</div>
+
+<script>
+let points = Number(localStorage.getItem("points")) || 0;
+let water = Number(localStorage.getItem("water")) || 0;
+let totalWater = Number(localStorage.getItem("totalWater")) || 0;
+let streak = Number(localStorage.getItem("streak")) || 0;
+let lastDate = localStorage.getItem("lastDate");
+let daysUsed = Number(localStorage.getItem("daysUsed")) || 1;
+const waterGoal = 8;
+
+function save() {
+    localStorage.setItem("points", points);
+    localStorage.setItem("water", water);
+    localStorage.setItem("totalWater", totalWater);
+    localStorage.setItem("streak", streak);
+    localStorage.setItem("lastDate", new Date().toDateString());
+    localStorage.setItem("daysUsed", daysUsed);
+}
+
+function updateUI() {
+    document.getElementById("points").innerText = points;
+    document.getElementById("waterText").innerText = water + " / " + waterGoal + " copos";
+    document.getElementById("waterBar").style.width = (water / waterGoal * 100) + "%";
+    document.getElementById("streak").innerText = streak;
+    document.getElementById("totalWater").innerText = totalWater;
+    document.getElementById("daysUsed").innerText = daysUsed;
+}
+
+function checkStreak() {
+    const today = new Date().toDateString();
+    if (lastDate !== today) {
+        if (lastDate === new Date(Date.now() - 86400000).toDateString()) {
+            streak++;
+        } else {
+            streak = 1;
+        }
+        daysUsed++;
+        water = 0;
+    }
+}
+
+function drinkWater() {
+    if (water < waterGoal) {
+        water++;
+        totalWater++;
+        points += 5;
+        save();
+        updateUI();
+    }
+}
+
+function completeTask(box) {
+    if (box.checked) {
+        points += 10;
+        save();
+        updateUI();
+    }
+}
+
+function buyTheme(cost) {
+    if (points >= cost) {
+        points -= cost;
+        alert("Tema desbloqueado 🎉");
+        save();
+        updateUI();
+    } else {
+        alert("Pontos insuficientes 😢");
+    }
+}
+
+checkStreak();
+updateUI();
+save();
+</script>
+
+</body>
+</html>
